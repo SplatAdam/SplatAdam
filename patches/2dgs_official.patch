@@ -1,0 +1,29 @@
+diff --git a/train.py b/train.py
+index 26631b8..ce89ad4 100644
+--- a/train.py
++++ b/train.py
+@@ -22,6 +22,7 @@ from tqdm import tqdm
+ from utils.image_utils import psnr, render_net_image
+ from argparse import ArgumentParser, Namespace
+ from arguments import ModelParams, PipelineParams, OptimizationParams
++from splatadam.adapters import attach_2dgs
+ try:
+     from torch.utils.tensorboard import SummaryWriter
+     TENSORBOARD_FOUND = True
+@@ -34,6 +35,7 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
+     gaussians = GaussianModel(dataset.sh_degree)
+     scene = Scene(dataset, gaussians)
+     gaussians.training_setup(opt)
++    zopt = attach_2dgs(gaussians, opt, mode=os.environ.get("SPLATADAM_MODE", "fp32"))
+     if checkpoint:
+         (model_params, first_iter) = torch.load(checkpoint)
+         gaussians.restore(model_params, opt)
+@@ -136,7 +138,7 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
+ 
+             # Optimizer step
+             if iteration < opt.iterations:
+-                gaussians.optimizer.step()
++                zopt.step(visibility=visibility_filter)
+                 gaussians.optimizer.zero_grad(set_to_none = True)
+ 
+             if (iteration in checkpoint_iterations):

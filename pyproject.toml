@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "splatadam"
+version = "0.1.0"
+description = "Equilibrium-coordinate zero-drift sparse Adam optimizer for Gaussian Splatting (3DGS, 2DGS, gsplat)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "torch>=2.0.0",
+]
+keywords = ["gaussian-splatting", "3dgs", "2dgs", "gsplat", "optimizer", "pytorch", "sparse-adam"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["splatadam*"]
+
+[project.urls]
+Homepage = "https://splatadam.github.io/SplatAdam/"
+Repository = "https://github.com/SplatAdam/SplatAdam"
+Issues = "https://github.com/SplatAdam/SplatAdam/issues"

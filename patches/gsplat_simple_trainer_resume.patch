@@ -1,0 +1,160 @@
+diff --git a/examples/simple_trainer.py b/examples/simple_trainer.py
+index 6a30be7..8c2b3e6 100644
+--- a/examples/simple_trainer.py
++++ b/examples/simple_trainer.py
+@@ -38,6 +38,7 @@ from gsplat.rendering import rasterization
+ from gsplat.strategy import DefaultStrategy, MCMCStrategy
+ from gsplat_viewer import GsplatViewer, GsplatRenderTabState
+ from nerfview import CameraState, RenderTabState, apply_float_colormap
++from splatadam.adapters import ResumableCameraSampler, attach_gsplat
+ 
+ 
+ @dataclass
+@@ -82,6 +83,12 @@ class Config:
+     eval_steps: List[int] = field(default_factory=lambda: [7_000, 30_000])
+     # Steps to save the model
+     save_steps: List[int] = field(default_factory=lambda: [7_000, 30_000])
++    # Optional SplatAdam full single-GPU training-checkpoint save steps (at end of iteration)
++    train_ckpt_steps: List[int] = field(default_factory=list)
++    # Optional SplatAdam full single-GPU training checkpoint path to resume from (preserves --ckpt eval semantics)
++    resume_train_ckpt: Optional[str] = None
++    # Optional deterministic camera order (False = resumable shuffled sampler when checkpointing)
++    fixed_camera_order: bool = False
+     # Whether to save ply file (storage size can be large)
+     save_ply: bool = False
+     # Steps to save the model as ply
+@@ -372,6 +379,7 @@ class Runner:
+             world_rank=world_rank,
+             world_size=world_size,
+         )
++        self.splatadam = attach_gsplat(self.splats, self.optimizers, max_steps=cfg.max_steps, mode=os.environ.get("SPLATADAM_MODE", "fp32"))
+         print("Model initialized. Number of GS:", len(self.splats["means"]))
+ 
+         # Densification Strategy
+@@ -586,15 +594,53 @@ class Runner:
+                 )
+             )
+ 
+-        trainloader = torch.utils.data.DataLoader(
+-            self.trainset,
+-            batch_size=cfg.batch_size,
+-            shuffle=True,
+-            num_workers=4,
+-            persistent_workers=True,
+-            pin_memory=True,
++        use_resumable_sampler = bool(cfg.train_ckpt_steps or cfg.resume_train_ckpt or cfg.fixed_camera_order)
++        cam_sampler = (
++            ResumableCameraSampler(
++                len(self.trainset), cfg.batch_size, shuffle=(not cfg.fixed_camera_order), seed=42
++            )
++            if use_resumable_sampler
++            else None
+         )
+-        trainloader_iter = iter(trainloader)
++        if cfg.resume_train_ckpt is not None:
++            if world_size > 1:
++                raise RuntimeError("SplatAdam resume_train_ckpt example is for single-GPU DefaultStrategy only.")
++            tckpt = torch.load(cfg.resume_train_ckpt, map_location="cpu")
++            extra_mods = {}
++            extra_opts = {}
++            if cfg.pose_opt:
++                extra_mods["pose_adjust"] = self.pose_adjust
++                extra_opts["pose_optimizers"] = self.pose_optimizers
++            if cfg.app_opt:
++                extra_mods["app_module"] = self.app_module
++                extra_opts["app_optimizers"] = self.app_optimizers
++            if cfg.use_bilateral_grid:
++                extra_mods["bil_grids"] = self.bil_grids
++                extra_opts["bil_grid_optimizers"] = self.bil_grid_optimizers
++            init_step = self.splatadam.restore_training_state(
++                tckpt,
++                schedulers=schedulers,
++                strategy_state=self.strategy_state,
++                extra_modules=extra_mods,
++                extra_optimizers=extra_opts,
++            )
++            if cam_sampler is not None and tckpt.get("sampler_state") is not None:
++                cam_sampler.load_state_dict(tckpt["sampler_state"])
++            print(f"[SplatAdam Resume] Restored training state; resuming at step {init_step}/{max_steps} (N={len(self.splats['means'])})")
++
++        trainloader = (
++            None
++            if use_resumable_sampler
++            else torch.utils.data.DataLoader(
++                self.trainset,
++                batch_size=cfg.batch_size,
++                shuffle=True,
++                num_workers=4,
++                persistent_workers=True,
++                pin_memory=True,
++            )
++        )
++        trainloader_iter = None if trainloader is None else iter(trainloader)
+ 
+         # Training loop.
+         global_tic = time.time()
+@@ -606,11 +652,14 @@ class Runner:
+                 self.viewer.lock.acquire()
+                 tic = time.time()
+ 
+-            try:
+-                data = next(trainloader_iter)
+-            except StopIteration:
+-                trainloader_iter = iter(trainloader)
+-                data = next(trainloader_iter)
++            if cam_sampler is not None:
++                data = torch.utils.data.default_collate([self.trainset[i] for i in cam_sampler.next_indices()])
++            else:
++                try:
++                    data = next(trainloader_iter)
++                except StopIteration:
++                    trainloader_iter = iter(trainloader)
++                    data = next(trainloader_iter)
+ 
+             camtoworlds = camtoworlds_gt = data["camtoworld"].to(device)  # [1, 4, 4]
+             Ks = data["K"].to(device)  # [1, 3, 3]
+@@ -840,12 +889,8 @@ class Runner:
+                     visibility_mask = (info["radii"] > 0).all(-1).any(0)
+ 
+             # optimize
+-            for optimizer in self.optimizers.values():
+-                if cfg.visible_adam:
+-                    optimizer.step(visibility_mask)
+-                else:
+-                    optimizer.step()
+-                optimizer.zero_grad(set_to_none=True)
++            self.splatadam.step(info=info, packed=cfg.packed, active_sh_degree=sh_degree_to_use)
++            self.splatadam.zero_grad(set_to_none=True)
+             for optimizer in self.pose_optimizers:
+                 optimizer.step()
+                 optimizer.zero_grad(set_to_none=True)
+@@ -880,6 +925,29 @@ class Runner:
+             else:
+                 assert_never(self.cfg.strategy)
+ 
++            # Save full single-GPU training checkpoint at the exact end of a completed iteration
++            if world_rank == 0 and step in [i - 1 for i in cfg.train_ckpt_steps]:
++                extra_mods = {}
++                extra_opts = {}
++                if cfg.pose_opt:
++                    extra_mods["pose_adjust"] = self.pose_adjust
++                    extra_opts["pose_optimizers"] = self.pose_optimizers
++                if cfg.app_opt:
++                    extra_mods["app_module"] = self.app_module
++                    extra_opts["app_optimizers"] = self.app_optimizers
++                if cfg.use_bilateral_grid:
++                    extra_mods["bil_grids"] = self.bil_grids
++                    extra_opts["bil_grid_optimizers"] = self.bil_grid_optimizers
++                tckpt = self.splatadam.capture_training_state(
++                    step=step,
++                    schedulers=schedulers,
++                    strategy_state=self.strategy_state,
++                    extra_modules=extra_mods,
++                    extra_optimizers=extra_opts,
++                    sampler_state=(cam_sampler.state_dict() if cam_sampler is not None else None),
++                )
++                torch.save(tckpt, f"{self.ckpt_dir}/train_ckpt_{step + 1}_rank{self.world_rank}.pt")
++
+             # eval the full set
+             if step in [i - 1 for i in cfg.eval_steps]:
+                 self.eval(step)
