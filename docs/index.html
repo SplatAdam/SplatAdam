@@ -11,9 +11,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f9fafc">
   <link rel="icon" href="assets/mark.svg">
-  <link rel="stylesheet" href="assets/style.css?v=4">
+  <link rel="stylesheet" href="assets/style.css?v=5">
   <script defer src="assets/city.js"></script>
-  <script defer src="assets/demo.js?v=3"></script>
+  <script defer src="assets/demo.js?v=4"></script>
 </head>
 <body id="top">
 <header class="wrap">
@@ -40,6 +40,7 @@
       </div>
       <div class="resources">
         <a href="https://arxiv.org/abs/2612.37051" data-zh="论文 arXiv:2612.37051 ↗">Paper · arXiv:2612.37051 ↗</a>
+        <a class="watch" href="#video" data-zh="航拍对比 · 25 秒">Watch video · 25s</a>
         <a href="https://github.com/SplatAdam/SplatAdam/blob/main/LICENSE" data-zh="MIT 许可证 ↗">MIT License ↗</a>
       </div>
     </div>
@@ -67,6 +68,41 @@
       <small data-zh="1500 万面元 · 紧凑梯度 · 对比分块 Adam">15M surfels · compact gradients vs. chunked Adam</small>
     </a>
   </div>
+
+  <section class="wrap showcase" aria-labelledby="video-title">
+    <div id="video">
+      <div class="video-heading">
+        <h2 id="video-title" data-zh="航拍重建对比">Aerial reconstruction</h2>
+        <div class="switch" id="chapters" hidden>
+          <button data-time="0" aria-pressed="true">2DGS · 15M</button>
+          <button data-time="12.6" aria-pressed="false">3DGS · 28.33M</button>
+        </div>
+      </div>
+      <div id="player">
+        <video width="1280" height="720" muted playsinline loop controls preload="none"
+               poster="assets/SplatAdam-aerial-en.jpg" src="assets/SplatAdam-aerial-en.mp4"
+               aria-labelledby="video-title" aria-describedby="video-summary"></video>
+        <div class="video-controls" hidden>
+          <button id="video-play" class="round" aria-label="Play">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path d="M6 3v18l15-9z"/><path d="M5 3h5v18H5zM14 3h5v18h-5z"/>
+            </svg>
+          </button>
+          <input type="range" id="video-position" min="0" max="25.2" step="0.1" value="0" aria-label="Video position">
+          <span id="video-time">0:00 / 0:25</span>
+          <button id="video-full" aria-label="Full screen">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="video-caption">
+        <p id="video-summary" data-zh="对比 Dense Adam 与 SplatAdam 在 SMBU 六个视角下的重建效果、训练耗时和峰值显存。PSNR 按各视角的全图计算。">Compare Dense Adam and SplatAdam across six SMBU views, with training times and peak GPU memory. PSNR is measured on each full image.</p>
+        <a id="video-file" href="assets/SplatAdam-aerial-en.mp4" download data-zh="下载 MP4 ↓">Download MP4 ↓</a>
+      </div>
+    </div>
+  </section>
 
   <section id="method" class="wrap split">
     <div>

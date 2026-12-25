@@ -219,3 +219,35 @@ html:lang(zh) .title{white-space:pre-line;text-wrap:wrap}
 .hero .title{white-space:pre-line;max-width:100%;text-wrap:wrap}
 .hero .eyebrow{letter-spacing:.07em}
 @media(max-width:380px){.hero .eyebrow{font-size:11px}}
+
+/* The video labels extend to the bottom edge. Keep playback controls below them. */
+.watch::before{content:"";display:inline-block;border:5px solid transparent;border-left:8px solid currentColor;border-right:0;margin-right:7px}
+.showcase{padding-block:clamp(40px,5vw,72px)}
+#video{max-width:clamp(840px,calc(177.78svh - 340px),1180px);margin:auto}
+#video [hidden]{display:none}
+.video-heading,.video-caption,.video-controls{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.video-heading{margin-bottom:22px}
+.video-heading h2{margin:0;font-size:clamp(30px,3.3vw,46px)}
+#chapters{margin:0;flex-shrink:0}
+#player{border-radius:12px;overflow:hidden;background:white;border:1px solid var(--rule)}
+#player video{display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:pointer}
+.video-controls{padding:9px 16px;gap:14px;border-top:1px solid var(--rule)}
+.video-controls button{display:grid;place-items:center;flex-shrink:0}
+#video-play:not(.playing) path+path,#video-play.playing path:first-child{display:none}
+#video-time{white-space:nowrap;font:14px var(--mono)}
+#video-full{width:36px;height:36px}
+#player:fullscreen{display:flex;flex-direction:column;background:#080d16;border:0;border-radius:0}
+#player:fullscreen video{min-height:0;object-fit:contain;flex:1}
+#player:fullscreen .video-controls{background:var(--light);flex-shrink:0}
+.video-caption{font-size:14px;margin-top:14px;align-items:baseline}
+.video-caption p{max-width:86ch}
+.video-caption a{white-space:nowrap;color:var(--blue);font-weight:600}
+.video-caption a:hover{text-decoration:underline}
+@media(max-width:720px){
+  .video-heading,.video-caption{align-items:flex-start;flex-direction:column;gap:12px}
+  .video-heading{margin-bottom:14px}
+  .video-controls{gap:9px;padding:7px 9px}
+  #video-time{font-size:12px}
+  .video-caption{gap:7px}
+  #chapters button{padding:8px 12px}
+}

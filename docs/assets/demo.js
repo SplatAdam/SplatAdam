@@ -195,6 +195,75 @@ function memory(ch) {
 $('#count').oninput = () => memory(channels)
 document.querySelectorAll('[data-ch]').forEach(b => { b.onclick = () => memory(b.dataset.ch) })
 
+function setupVideo() {
+  const player = $('#player'), video = $('#player video')
+  const play = $('#video-play'), position = $('#video-position'), full = $('#video-full')
+  const chapters = $('#chapters')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let inView = false, manual = null
+  const clock = s => '0:' + String(Math.floor(s)).padStart(2, '0')
+  function update() {
+    const time = video.currentTime
+    play.classList.toggle('playing', !video.paused)
+    play.setAttribute('aria-label', video.paused ? t('Play','播放') : t('Pause','暂停'))
+    position.value = time
+    position.setAttribute('aria-valuetext', clock(time))
+    $('#video-time').textContent = clock(time) + ' / ' + clock(+position.max)
+    select('#chapters', 'time', time < 12.6 ? '0' : '12.6')
+  }
+  function sync() {
+    const wantsPlay = manual ?? (!reduced.matches && !navigator.connection?.saveData)
+    if (inView && !document.hidden && wantsPlay) video.play().catch(update)
+    else video.pause()
+  }
+  function seek(seconds) {
+    if (video.readyState === 0) video.preload = 'auto'
+    video.currentTime = seconds
+    update()
+  }
+  function localize() {
+    const path = 'assets/SplatAdam-aerial-' + t('en','zh')
+    if (video.getAttribute('src') !== path + '.mp4') {
+      const time = video.currentTime
+      video.poster = path + '.jpg'
+      video.src = $('#video-file').href = path + '.mp4'
+      if (time) seek(time)
+      sync()
+    }
+    position.setAttribute('aria-label', t('Video position','视频进度'))
+    full.setAttribute('aria-label', document.fullscreenElement ?
+      t('Exit full screen','退出全屏') : t('Full screen','全屏'))
+    update()
+  }
+  if (!video.canPlayType('video/mp4') || !('IntersectionObserver' in window)) return localize
+  video.controls = false
+  video.muted = true
+  chapters.hidden = $('.video-controls').hidden = false
+  play.onclick = video.onclick = () => { manual = video.paused; sync() }
+  position.oninput = () => seek(+position.value)
+  for (const btn of chapters.children) btn.onclick = () => {
+    seek(+btn.dataset.time)
+    manual = true
+    sync()
+  }
+  full.hidden = !document.fullscreenEnabled && !video.webkitEnterFullscreen
+  full.onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen()
+    else if (document.fullscreenEnabled) player.requestFullscreen()
+    else video.webkitEnterFullscreen()
+  }
+  video.onplay = video.onpause = video.ontimeupdate = update
+  document.addEventListener('fullscreenchange', localize)
+  document.addEventListener('visibilitychange', sync)
+  reduced.addEventListener('change', sync)
+  new IntersectionObserver(([entry]) => {
+    inView = entry.intersectionRatio >= .4
+    sync()
+  }, {threshold: .4}).observe(video)
+  return localize
+}
+const updateVideo = setupVideo()
+
 $('#copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText($('#code').textContent)
@@ -210,6 +279,7 @@ function render() {
   $('#lang').textContent = zh ? 'EN' : '中文'
   $('#lang').lang = zh ? 'en' : 'zh-CN'
   for (const [el, en] of translations) el.textContent = t(en, el.dataset.zh)
+  updateVideo()
   plot()
   capacity(task)
   results(current)
