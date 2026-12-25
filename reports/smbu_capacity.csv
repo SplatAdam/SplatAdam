@@ -1,0 +1,12 @@
+experiment,method,allocation_cap_GiB,steps,target_M,completed_M,oom_at_M,peak_alloc_GiB,end_to_end_s,psnr_dB
+3DGS_5MP_unified_SH,Dense Adam (chunked),24,10000,18,18,,20.46,1848.7,22.655
+3DGS_5MP_unified_SH,SplatAdam FP32,24,10000,21,21,,20.10,1831.1,22.682
+3DGS_5MP_unified_SH,SplatAdam SR-BF16,24,10000,24,24,,20.74,1767.6,22.703
+2DGS_SfM_stress,Dense Adam,24,18000,20,20,,21.09,2301.5,18.893
+2DGS_SfM_stress,Dense Adam,24,18000,25,,21.85,22.57,,
+2DGS_SfM_stress,HiGS-Lazy,24,18000,25,,15.51,23.67,,
+2DGS_SfM_stress,SplatAdam FP32,24,18000,25,24.06,,21.76,980.8,19.724
+2DGS_SfM_stress,SplatAdam SR-BF16,24,18000,25,24.35,,19.75,992.6,19.710
+2DGS_SfM_stress,SplatAdam SR-BF16,24,18000,30,,30.00,21.76,,
+3DGS_5MP_fixed_count,Dense Adam (foreach),,10000,,28.33,,36.93,2720.3,22.697
+3DGS_5MP_fixed_count,SplatAdam SR-BF16,,10000,,28.33,,29.44,1860.3,22.686

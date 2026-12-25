@@ -2,19 +2,44 @@
 
 [中文项目页](https://splatadam.github.io/SplatAdam/?lang=zh) · [交互实验](https://splatadam.github.io/SplatAdam/?lang=zh#method) · [实验记录](reports/README.md) · [接入指南](docs/integration_zh.md) · [English](README.md)
 
-**梯度归零后，为什么高斯还在动？** Adam 的历史动量仍会改变高斯的位置。下一张相机图像能否看到它，恰好取决于这个位置。如果每次渲染前都要先更新所有高斯，大场景的稀疏性就很难利用。
+## 平衡坐标，让高斯的落点提前可知
 
-**SplatAdam** 在最后一次有梯度时，提前算出「假如之后的梯度一直为零，这个高斯最终会去哪里」，并存储这个平衡坐标。直到下一次观测，渲染器都可以直接读取它。几何参数按需更新，不透明度保留稠密 Adam，球谐外观只维护二阶矩。
+**假如从现在开始梯度一直为零，Adam 最终会把高斯移到哪里？** 我们根据当前的一、二阶矩和已知的学习率计划，对余下的全部位移解析求和。SplatAdam 直接存储这个终点，称为**平衡坐标**。
 
-## 三个值得分别看的数字
+冻结参数会把高斯留在最后一次观测的位置。平衡坐标则提前计入了动量尚未走完的位移。我们证明，在精确算术、$\epsilon=0$ 的几何更新中，任意连续零梯度区间内，平衡坐标保持不变。
 
-| 场景 | 对照 | 结果 |
+$$
+z_t=x_t-F_t\frac{m_t}{\sqrt{v_t}},\qquad
+g_t=0\quad\Longrightarrow\quad z_t=z_{t-1}.
+$$
+
+这解决了高斯泼溅中的一个依赖关系。渲染器需要先知道位置，才能判断可见性。有了平衡坐标，渲染器可以在确定活跃集合前直接读取几何。下次有新梯度时，再修正这个终点。
+
+[交互推导](https://splatadam.github.io/SplatAdam/?lang=zh#proof) · [完整证明与适用条件](docs/proof.md) · [CPU 验证代码](examples/zero_drift.py)
+
+## 24 GiB 分配上限，单卡训练 2400 万个高斯
+
+在 SMBU 全场景上，分辨率为 2736 × 1824，不做空间分块。比较各自完成训练的最大实测规模，SR-BF16 比分块更新的 Dense Adam **多容纳 600 万个高斯，增加约 33%**。
+
+| 3DGS · 1 万步 | 完成训练的高斯数 | 峰值分配显存 | 训练时间 |
+| --- | ---: | ---: | ---: |
+| 分块 Dense Adam | 1800 万 | 20.46 GiB | 1848.7 秒 |
+| SplatAdam FP32 | 2100 万 | 20.10 GiB | 1831.1 秒 |
+| **SplatAdam SR-BF16** | **2400 万** | **20.74 GiB** | **1767.6 秒** |
+
+另一组 2DGS 压力实验以 2500 万面元为目标。Dense Adam 在 2185 万时显存不足，SR-BF16 以 **2435 万面元**完成训练，峰值分配 **19.75 GiB**。
+
+两组实验都在改装版 48 GB RTX 4090 上，把 PyTorch 分配器上限设为 24 GiB。普通 24 GB 显卡的整进程占用尚未验证。[容量与显存不足记录](reports/smbu_capacity.csv) · [滑动对比重建细节](https://splatadam.github.io/SplatAdam/?lang=zh#compare)
+
+## 固定场景规模后，能省多少显存和时间？
+
+| 实验 | 对照 | 结果 |
 | --- | --- | --- |
-| [11 个公开 3DGS 场景](reports/public_3dgs_30k.csv)，各 3 万步 | Dense Adam → FP32 | 平均训练时间 **缩短 17.6%**，从 1,024 秒到 844 秒。平均 PSNR 从 28.135 到 28.180 dB。 |
-| [SMBU](reports/smbu_15m.csv)，1500 万面元，紧凑梯度 2DGS | 分块 Adam → FP32 | 端到端训练 **加速 3.30 倍**，从 2,004.3 秒到 606.9 秒。PSNR 提升 0.133 dB。 |
-| [平谷](reports/megascale_pinggu_10m.json)，约 1085 万个高斯，平均可见率 1.178% | 融合版 Adam → pooled | 优化器单步 **加速 12.0 倍**，从 26.56 到 2.21 毫秒。微调循环 **加速 1.99 倍**，从 48.60 到 24.46 秒。 |
+| [固定 2833 万个高斯](reports/smbu_capacity.csv)，500 万像素，无显存限制 | Dense Adam（foreach）→ SR-BF16 | 峰值分配显存从 36.93 降到 29.44 GiB，**节省 7.49 GiB**。训练时间缩短 31.6%，PSNR 下降 0.011 dB。 |
+| [SMBU](reports/smbu_15m.csv)，1500 万面元，紧凑梯度 2DGS | 分块 Adam → FP32 | **端到端训练加速 3.30 倍**，从 2004.3 秒到 606.9 秒，PSNR 提升 0.133 dB。 |
+| [平谷](reports/megascale_pinggu_10m.json)，1085 万高斯，平均可见率 1.178% | 融合版 Adam → pooled | **优化器状态减少 79.7%**，峰值分配显存减少 28.2%。优化器单步加速 12.0 倍，微调循环加速 1.99 倍。 |
 
-稀疏更新更适合单视角只覆盖少量高斯的大场景。11 个公开场景中有 9 个训练更快，playroom 和 counter 更慢。SMBU 的实验依赖紧凑梯度渲染器，只打标准补丁无法重现该配置。[查看实验条件](reports/README.md) · [滑动对比重建细节](https://splatadam.github.io/SplatAdam/?lang=zh#compare)
+SMBU 的紧凑梯度实验需要专用渲染器。[查看实验条件、其他场景结果和适用边界](reports/README.md)
 
 ## 先用 CPU 跑 20 步
 
@@ -28,7 +53,7 @@ python examples/zero_drift.py
 python examples/minimal_standalone.py
 ```
 
-在[第一个例子](examples/zero_drift.py)中，第 1 到 11 步之间，Dense Adam 从 **0.900000 移到 0.564344**，SplatAdam 始终停在 **0.469667**。第 12 步两者在各自位置重新计算梯度，之后的训练轨迹和最终位置可以不同。
+**第 1 步就算出第 20 步的位置。** 第一个实验只给一次梯度。SplatAdam 第 1 步就得到 **0.469667**，Dense Adam 从 0.900000 开始，经过 19 步才到达同一终点。第二个实验在第 12 步加入新观测，此时各自位置不同，得到的梯度和最终位置也会不同。
 
 ## 接入训练
 

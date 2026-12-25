@@ -166,3 +166,52 @@ html:lang(zh) .title{white-space:pre-line;text-wrap:wrap}
   #results td:first-child{grid-column:1/-1;font-weight:600;padding-top:11px;padding-bottom:2px}
   #results td:not(:first-child):before{display:block;content:attr(data-label);font-size:11px;font-weight:400;color:var(--text)}
 }
+/* Equilibrium coordinates and the single-GPU capacity experiment. */
+.scene{z-index:0}
+.hero .intro{position:relative;z-index:1}
+.hero .title{font-size:clamp(26px,2.55vw,38px);line-height:1.12;max-width:465px}
+.math{font:italic clamp(22px,2vw,30px)/1.55 Georgia,'Times New Roman',serif;white-space:nowrap}
+.math sub,.math sup{font-size:.66em;line-height:0}
+.theorem{display:flex;align-items:center;gap:20px;align-self:center;padding:9px 22px;background:#fff;border:1px solid #dce3fa;border-radius:8px;color:var(--blue);margin:-55px 0 20px;position:relative;box-shadow:0 7px 24px #142b6912}
+.theorem span:first-child{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:1px}
+.theorem .math{font-size:24px}
+#observations,#capacityModes{margin-top:0}
+#proof>p{max-width:94ch}
+.derivation,.equations{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.derivation{margin:38px 0 27px}
+.derivation article{border-top:1px solid var(--rule);padding-top:19px}
+.derivation h3{margin:0;font-size:18px}
+.derivation p{font-size:16px}
+.derivation .math{margin:10px 0;color:var(--blue)}
+.equations{grid-template-columns:2fr 3fr;background:#101832;border-radius:10px;color:white;padding:32px 4%}
+.equations .eyebrow{color:#acbfff;margin-bottom:16px}
+.equations b{color:#b1c9ff}
+#proof .note{margin-top:20px}
+#capacityBars .bar{margin-top:22px}
+#capacityBars .bar i{height:18px}
+#capacityBars .bar:nth-child(2) i{background:#81a2fb}
+#capacityNote{margin-top:24px}
+[data-set]{font-variant-numeric:tabular-nums}
+@media(max-width:900px){
+ .derivation{gap:22px}
+ .math{font-size:20px}
+ .theorem{margin-top:-24px}
+ .theorem .math{font-size:20px}
+}
+@media(max-width:767px){
+ .derivation,.equations{grid-template-columns:1fr;gap:24px}
+ .derivation{margin-top:24px}
+ .theorem{gap:12px;padding:6px 14px}
+ .equations{padding:24px 6%}
+ .math{font-size:clamp(18px,5.4vw,26px)}
+ .equations .eyebrow{letter-spacing:0;font-size:12px}
+ #results .switch{grid-template-columns:1fr 1fr}
+ #observations,#capacityModes{display:flex;width:100%}
+ #observations button,#capacityModes button{flex:1;padding:9px 4px}
+ .stats a:first-child b{font-size:14px}
+ .hero .title{font-size:clamp(24px,6.4vw,31px)}
+}
+
+.hero .title{white-space:pre-line;max-width:100%;text-wrap:wrap}
+.hero .eyebrow{letter-spacing:.07em}
+@media(max-width:380px){.hero .eyebrow{font-size:11px}}

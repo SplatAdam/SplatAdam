@@ -8,21 +8,44 @@
   <a href="README_zh.md">中文</a>
 </p>
 
-**Why does a Gaussian still move when its gradient is zero?** Adam's momentum keeps updating its position. That matters because the renderer needs the position to decide whether the next camera can see it.
+## Equilibrium coordinates for Gaussian splatting
 
-**SplatAdam** stores the position the Gaussian would reach if all future gradients vanished. This *equilibrium coordinate* stays fixed until new evidence arrives. The renderer can read it directly and the optimizer can skip inactive geometry. Opacity keeps dense Adam, and spherical harmonics use sparse second-moment updates.
+**We compute where Adam would take a Gaussian if all future gradients vanished.** SplatAdam uses that endpoint as the geometric coordinate seen by the renderer. We prove that this coordinate remains fixed throughout a zero-gradient interval.
 
-Pure PyTorch · Python ≥ 3.9 · PyTorch ≥ 2.0 · No extra CUDA extension for the optimizer
+Freezing a parameter after its last observation keeps its old position. Adam's momentum would still move it. With a known learning-rate schedule, we can sum that entire remaining motion analytically. For the idealized geometry update with $\epsilon=0$ in exact arithmetic,
 
-## What changes in practice?
+$$
+z_t=x_t-F_t\frac{m_t}{\sqrt{v_t}},\qquad
+g_t=0\quad\Longrightarrow\quad z_t=z_{t-1}.
+$$
 
-| Workload | Comparison | Result |
+The renderer needs geometry to decide which Gaussians are visible. With equilibrium coordinates it can read the stored position **before the active set is known**. The next observation revises the endpoint.
+
+[Read the proof](docs/proof.md) · [Try the 20-step experiment](https://splatadam.github.io/SplatAdam/#method) · [Inspect the CPU code](examples/zero_drift.py)
+
+## 24 million Gaussians under a 24 GiB allocation cap
+
+One GPU, one scene, no spatial partitioning. On SMBU at 2736 × 1824, SplatAdam SR-BF16 completed **6 million more Gaussians (+33%)** than chunked dense Adam in the largest successful runs tested.
+
+| 3DGS · 10,000 steps | Completed Gaussians | Peak allocated | Training time |
+| --- | ---: | ---: | ---: |
+| Dense Adam (chunked) | 18M | 20.46 GiB | 1,848.7 s |
+| SplatAdam FP32 | 21M | 20.10 GiB | 1,831.1 s |
+| **SplatAdam SR-BF16** | **24M** | **20.74 GiB** | **1,767.6 s** |
+
+In a separate 2DGS stress test, SR-BF16 finished with **24.35M surfels** at **19.75 GiB** peak allocation. With the same 25M target, dense Adam ran out of memory at 21.85M.
+
+These experiments capped the PyTorch allocator on a modified 48 GB RTX 4090. A stock 24 GB card's full-process footprint remains unverified. [Capacity records and OOM cases](reports/smbu_capacity.csv) · [Compare the crops](https://splatadam.github.io/SplatAdam/#compare)
+
+## How much memory and time does it save?
+
+| Experiment | Comparison | Result |
 | --- | --- | --- |
-| [11 public 3DGS scenes](reports/public_3dgs_30k.csv) · 30k steps | Dense Adam → FP32 | **17.6% less mean training time**, 1,024 → 844 s. Mean PSNR 28.135 → 28.180 dB. |
-| [SMBU](reports/smbu_15m.csv) · 15M surfels · compact-gradient 2DGS | Chunked Adam → FP32 | **3.30× end-to-end speedup**, 2,004.3 → 606.9 s. PSNR 22.179 → 22.312 dB. |
-| [Pinggu](reports/megascale_pinggu_10m.json) · 10.85M Gaussians · 1.178% mean visibility | Fused Adam → pooled | **12.0× faster optimizer steps**, 26.56 → 2.21 ms. **1.99× faster fine-tuning loop**, 48.60 → 24.46 s. |
+| [Same 28.33M Gaussians](reports/smbu_capacity.csv) · 5 MP · uncapped | Dense Adam (foreach) → SR-BF16 | **7.49 GiB less peak allocation**, 36.93 → 29.44 GiB. Training time fell 31.6%. PSNR changed by −0.011 dB. |
+| [SMBU](reports/smbu_15m.csv) · 15M surfels · compact gradients | Chunked Adam → FP32 | **3.30× faster end to end**, 2,004.3 → 606.9 s. PSNR rose 0.133 dB. |
+| [Pinggu](reports/megascale_pinggu_10m.json) · 10.85M Gaussians · 1.178% mean visibility | Fused Adam → pooled | **79.7% less optimizer state**, 472 → 96 B per Gaussian. Peak allocation fell 28.2%. Optimizer steps ran 12.0× faster and the fine-tuning loop ran 1.99× faster. |
 
-The largest gains occur when few primitives are active. On the 11-scene benchmark, FP32 trained faster on nine scenes and took longer on *playroom* and *counter*. The SMBU run used a specialized compact-gradient renderer. See [protocols, raw logs and limitations](reports/README.md) and [compare reconstructions](https://splatadam.github.io/SplatAdam/#compare).
+The compact-gradient experiment uses a specialized renderer. See [protocols, limitations and additional scene results](reports/README.md).
 
 ## Try it on CPU
 
@@ -36,7 +59,7 @@ python examples/zero_drift.py
 python examples/minimal_standalone.py
 ```
 
-The [20-step example](examples/zero_drift.py) observes one coordinate twice. Between steps 1 and 11, dense Adam moves from **0.900000 to 0.564344** while SplatAdam stays at **0.469667**. At step 12 each optimizer sees a different gradient because it samples a different position. Their final positions can differ in training.
+**Step 20, computed at step 1.** In the first experiment we supply one gradient. SplatAdam stores **0.469667** at step 1. Dense Adam goes from 0.900000 to that same endpoint 19 steps later. In the second experiment we observe the coordinate again at step 12. Evaluating gradients at different positions can change the final result.
 
 ## Choose a framework
 

@@ -2,19 +2,13 @@
 
 The optimizer, adapters, tests and CPU demo are in this repository. The records below distinguish results from the research training pipelines from runs of the standalone package. Data, checkpoints and specialized rasterizers are external.
 
-## Public 3DGS
+## Single-GPU capacity and peak memory
 
-[Per-scene results](public_3dgs_30k.csv) for seven Mip-NeRF 360, two Tanks and Temples and two Deep Blending scenes. Each uses 30,000 steps and one seed. Within each comparison, initialization, view order, learning rates and densification settings were matched. The main experiments used PyTorch 2.0.1, CUDA 11.8 and a modified 48 GB RTX 4090.
+[SMBU capacity measurements](smbu_capacity.csv) transcribe three experiments. The main setup used PyTorch 2.0.1, CUDA 11.8 and a modified RTX 4090 with 48 GB of memory. All scenes were trained without spatial partitioning. The two capped tests used a PyTorch allocator fraction of 24.0/47.99. Peak refers to allocated tensors. Other process allocations may require additional headroom.
 
-| Mean over 11 scenes | End-to-end (s) | Late optimizer step (ms) | Peak allocated (GiB) | PSNR (dB) | SSIM |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Dense Adam | 1,024 | 12.81 | 3.49 | 28.135 | .8727 |
-| SelectiveAdam | 846 | 6.19 | 3.49 | 28.038 | .8709 |
-| HiGS-Lazy FP32 | 928 | 8.73 | 3.57 | 28.080 | .8724 |
-| SplatAdam FP32 | 844 | 5.20 | 3.04 | 28.180 | .8737 |
-| SplatAdam SR-BF16 | 846 | 5.34 | 2.81 | 28.126 | .8734 |
-
-Scene averages are equally weighted. The CSV transcribes rounded per-scene measurements from the study, so recomputing the mean can change the last displayed digit. The reported mean time reduction is 1 − 844/1,024 ≈ 17.6%. FP32 took 175 seconds longer on playroom and 125 seconds longer on counter. The mean paired PSNR difference was small (+0.045 dB, p = 0.067). Timing for HiGS-Lazy uses a PyTorch implementation of its update rule and excludes specialized CUDA kernels.
+- **3DGS under a 24 GiB cap.** At 2736 × 1824 with a unified SH tensor, 10k steps and LiDAR initialization, the largest completed models tested were 18M (chunked Adam), 21M (FP32) and 24M (SR-BF16). The difference of 6M is 33.3% relative to 18M. Standard dense Adam and HiGS-Lazy ran out of memory in the tested 20–24M range.
+- **2DGS under the same cap.** Starting from 199k SfM points without LiDAR, the 18k-step stress test used 59 channels and a densification threshold of 0.00008. With a 25M target, dense Adam exhausted memory at 21.85M while SR-BF16 completed at 24.35M. A separate 30M target also exhausted memory with SR-BF16. An OOM count records the point of failure, never a completed run.
+- **Fixed count without the cap.** At 28.33M LiDAR points, 5 MP and 10k steps, peak allocation fell from 36.93 to 29.44 GiB (20.3%) and wall time fell from 2,720.3 to 1,860.3 seconds (31.6%) with SR-BF16 relative to foreach Adam. PSNR changed from 22.697 to 22.686 dB. This comparison holds capacity fixed.
 
 ## SMBU
 
@@ -61,3 +55,17 @@ python benchmarks/bench_gsplat_7k.py --scene "$TRUCK" \
 ```
 
 For an independent GPU check without scene data, use [the synthetic step benchmark](../examples/benchmark_speedup.py). The [frozen traces](reference_traces/) are CPU regression fixtures for the optimizer equations. They contain no scene imagery or trained scene weights.
+
+## Public 3DGS
+
+[Per-scene results](public_3dgs_30k.csv) for seven Mip-NeRF 360, two Tanks and Temples and two Deep Blending scenes. Each uses 30,000 steps and one seed. Within each comparison, initialization, view order, learning rates and densification settings were matched. The main experiments used PyTorch 2.0.1, CUDA 11.8 and a modified 48 GB RTX 4090.
+
+| Mean over 11 scenes | End-to-end (s) | Late optimizer step (ms) | Peak allocated (GiB) | PSNR (dB) | SSIM |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dense Adam | 1,024 | 12.81 | 3.49 | 28.135 | .8727 |
+| SelectiveAdam | 846 | 6.19 | 3.49 | 28.038 | .8709 |
+| HiGS-Lazy FP32 | 928 | 8.73 | 3.57 | 28.080 | .8724 |
+| SplatAdam FP32 | 844 | 5.20 | 3.04 | 28.180 | .8737 |
+| SplatAdam SR-BF16 | 846 | 5.34 | 2.81 | 28.126 | .8734 |
+
+Scene averages are equally weighted. The CSV transcribes rounded per-scene measurements from the study, so recomputing the mean can change the last displayed digit. The reported mean time reduction is 1 − 844/1,024 ≈ 17.6%. FP32 took 175 seconds longer on playroom and 125 seconds longer on counter. The mean paired PSNR difference was small (+0.045 dB, p = 0.067). Timing for HiGS-Lazy uses a PyTorch implementation of its update rule and excludes specialized CUDA kernels.
