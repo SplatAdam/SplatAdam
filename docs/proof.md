@@ -1,6 +1,6 @@
 # Why equilibrium coordinates have zero drift
 
-[Interactive check](https://splatadam.github.io/SplatAdam/#method) · [CPU example](../examples/zero_drift.py) · [Numerical tests](../tests/test_equivalence.py) · [Implementation](../src/splatadam/optimizer.py)
+[Paper · arXiv:2612.37051](https://arxiv.org/abs/2612.37051) · [Interactive check](https://splatadam.github.io/SplatAdam/#method) · [CPU example](../examples/zero_drift.py) · [Numerical tests](../tests/test_equivalence.py) · [Implementation](../src/splatadam/optimizer.py)
 
 Suppose a Gaussian has just received its last gradient for a while. Freezing the current position keeps the value Adam reached **so far**. We instead store the position Adam **would reach** if its future gradients were zero. That position can be computed at the last observation. It is available for visibility testing before the renderer knows which Gaussians are active.
 

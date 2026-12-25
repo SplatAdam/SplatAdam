@@ -1,6 +1,6 @@
 [![SplatAdam · 面向大规模高斯泼溅的零漂移稀疏优化](docs/assets/banner.png)](https://splatadam.github.io/SplatAdam/?lang=zh)
 
-[中文项目页](https://splatadam.github.io/SplatAdam/?lang=zh) · [交互实验](https://splatadam.github.io/SplatAdam/?lang=zh#method) · [实验记录](reports/README.md) · [接入指南](docs/integration_zh.md) · [English](README.md)
+[中文项目页](https://splatadam.github.io/SplatAdam/?lang=zh) · [论文 arXiv:2612.37051](https://arxiv.org/abs/2612.37051) · [交互实验](https://splatadam.github.io/SplatAdam/?lang=zh#method) · [实验记录](reports/README.md) · [接入指南](docs/integration_zh.md) · [MIT 许可证](LICENSE) · [English](README.md)
 
 ## 平衡坐标，让高斯的落点提前可知
 
@@ -80,4 +80,6 @@ python examples/benchmark_speedup.py --scales 1000000 --active-fracs 0.20 0.05 -
 
 共享球谐方差参考 SHrank，低精度状态参考 HiGS 和随机舍入相关工作。感谢 3DGS、2DGS 与 gsplat 开发者。SMBU 局部图来自 GauU-Scene V2，蓝色校园点云是程序生成的示意图。
 
-此版本暂未指定许可证。
+## 许可证
+
+SplatAdam 采用 [MIT 许可证](LICENSE) 发布。第三方代码和数据集遵循各自的许可证。

@@ -2,9 +2,11 @@
 
 <p align="center">
   <a href="https://splatadam.github.io/SplatAdam/"><b>Project page</b></a> &nbsp;·&nbsp;
+  <a href="https://arxiv.org/abs/2612.37051"><b>arXiv:2612.37051</b></a> &nbsp;·&nbsp;
   <a href="https://splatadam.github.io/SplatAdam/#method">Interactive demo</a> &nbsp;·&nbsp;
   <a href="reports/README.md">Results</a> &nbsp;·&nbsp;
   <a href="docs/integration.md">Integration guide</a> &nbsp;·&nbsp;
+  <a href="LICENSE">MIT License</a> &nbsp;·&nbsp;
   <a href="README_zh.md">中文</a>
 </p>
 
@@ -114,4 +116,6 @@ python examples/benchmark_speedup.py --scales 1000000 --active-fracs 0.20 0.05 -
 
 The pooled variant builds on SHrank (Goel et al.). The reduced-precision variant draws on HiGS (Pająk et al.) and stochastic rounding (Gupta et al.). We thank the authors of 3DGS, 2DGS and gsplat. The SMBU bleachers images are from GauU-Scene V2. The blue campus is a procedural illustration.
 
-No license has been specified for this release.
+## License
+
+SplatAdam is released under the [MIT License](LICENSE). Third-party code and datasets retain their respective licenses.

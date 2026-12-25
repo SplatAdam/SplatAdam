@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "splatadam"
 version = "0.1.0"
 description = "Equilibrium-coordinate zero-drift sparse Adam optimizer for Gaussian Splatting (3DGS, 2DGS, gsplat)"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.9"
 dependencies = [
     "torch>=2.0.0",
@@ -22,5 +24,6 @@ include = ["splatadam*"]
 
 [project.urls]
 Homepage = "https://splatadam.github.io/SplatAdam/"
+Paper = "https://arxiv.org/abs/2612.37051"
 Repository = "https://github.com/SplatAdam/SplatAdam"
 Issues = "https://github.com/SplatAdam/SplatAdam/issues"
