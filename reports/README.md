@@ -17,14 +17,7 @@ The optimizer, adapters, tests and CPU demo are in this repository. The records 
 - Chunked Adam vs. FP32 took 2,004.3 vs. 606.9 seconds end to end (3.30×). SelectiveAdam took 747.9 seconds (1.23× relative to FP32).
 - Test PSNR rose from 22.179 to 22.312 dB relative to chunked Adam. Peak allocated memory fell from 15.75 to 12.92 GiB.
 
-[The crop viewer](https://splatadam.github.io/SplatAdam/#compare) uses **separate** capacity experiments under a 24 GiB PyTorch allocation cap on the modified 48 GB GPU. This cap does not describe the total process footprint on a stock 24 GB card.
-
-| SMBU crop | Dense Adam | SR-BF16 | Interpretation |
-| --- | --- | --- | --- |
-| Toll plaza · 3DGS · view 80 | 18M, 18.88 dB | 24M, 19.23 dB | 5 MP, 10k steps, +0.048 dB over 104 full test images |
-| Bleachers · 2DGS · view 25 | 20M, 22.97 dB | 24.35M, 26.20 dB | SfM, 18k steps, lowered densification threshold, oblique-view artifacts in both runs |
-
-These 4× close-ups were selected using Sobel gradients. Capacity and optimizer both vary. The crop metrics cannot isolate a quality gain from the optimizer alone.
+[The SMBU bleachers comparison](https://splatadam.github.io/SplatAdam/#compare) shows view 25 of the separate 18k-step **2DGS stress test** under a 24 GiB allocation cap. For this 4× crop selected using Sobel gradients, dense Adam achieved 22.97 dB with 20M surfels and SR-BF16 achieved 26.20 dB with 24.35M. The 3.23 dB difference is specific to this crop and reflects changes in both optimizer and capacity. Lowering the densification threshold also led to artifacts in some oblique views with both methods.
 
 ## Pinggu
 

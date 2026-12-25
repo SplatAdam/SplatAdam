@@ -35,7 +35,7 @@ One GPU, one scene, no spatial partitioning. On SMBU at 2736 × 1824, SplatAdam 
 
 In a separate 2DGS stress test, SR-BF16 finished with **24.35M surfels** at **19.75 GiB** peak allocation. With the same 25M target, dense Adam ran out of memory at 21.85M.
 
-These experiments capped the PyTorch allocator on a modified 48 GB RTX 4090. A stock 24 GB card's full-process footprint remains unverified. [Capacity records and OOM cases](reports/smbu_capacity.csv) · [Compare the crops](https://splatadam.github.io/SplatAdam/#compare)
+These experiments capped the PyTorch allocator on a modified 48 GB RTX 4090. A stock 24 GB card's full-process footprint remains unverified. [Capacity records and OOM cases](reports/smbu_capacity.csv) · [Compare the bleachers](https://splatadam.github.io/SplatAdam/#compare)
 
 ## How much memory and time does it save?
 
@@ -112,6 +112,6 @@ python examples/benchmark_speedup.py --scales 1000000 --active-fracs 0.20 0.05 -
 
 ## Acknowledgments
 
-The pooled variant builds on SHrank (Goel et al.). The reduced-precision variant draws on HiGS (Pająk et al.) and stochastic rounding (Gupta et al.). We thank the authors of 3DGS, 2DGS and gsplat. The SMBU crops are from GauU-Scene V2. The blue campus is a procedural illustration.
+The pooled variant builds on SHrank (Goel et al.). The reduced-precision variant draws on HiGS (Pająk et al.) and stochastic rounding (Gupta et al.). We thank the authors of 3DGS, 2DGS and gsplat. The SMBU bleachers images are from GauU-Scene V2. The blue campus is a procedural illustration.
 
 No license has been specified for this release.

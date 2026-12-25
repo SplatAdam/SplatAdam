@@ -29,7 +29,7 @@ $$
 
 另一组 2DGS 压力实验以 2500 万面元为目标。Dense Adam 在 2185 万时显存不足，SR-BF16 以 **2435 万面元**完成训练，峰值分配 **19.75 GiB**。
 
-两组实验都在改装版 48 GB RTX 4090 上，把 PyTorch 分配器上限设为 24 GiB。普通 24 GB 显卡的整进程占用尚未验证。[容量与显存不足记录](reports/smbu_capacity.csv) · [滑动对比重建细节](https://splatadam.github.io/SplatAdam/?lang=zh#compare)
+两组实验都在改装版 48 GB RTX 4090 上，把 PyTorch 分配器上限设为 24 GiB。普通 24 GB 显卡的整进程占用尚未验证。[容量与显存不足记录](reports/smbu_capacity.csv) · [滑动对比看台细节](https://splatadam.github.io/SplatAdam/?lang=zh#compare)
 
 ## 固定场景规模后，能省多少显存和时间？
 

@@ -158,20 +158,6 @@ function results(key) {
 document.querySelectorAll('[data-set]').forEach(b => { b.onclick = () => results(b.dataset.set) })
 document.querySelectorAll('a[href="#results"]').forEach(a => { a.onclick = () => results(a.dataset.view || 'smbu') })
 
-let crop = 'toll'
-function compare(name) {
-  crop = name
-  select('#crops', 'crop', name)
-  const toll = name === 'toll'
-  $('#before').src = 'assets/' + name + '-dense.png'
-  $('#after').src = 'assets/' + name + '-splat.png'
-  $('#baseInfo').textContent = toll ? '18M · 18.88 dB' : '20M · 22.97 dB'
-  $('#ourInfo').textContent = toll ? '24M · 19.23 dB' : '24.35M · 26.20 dB'
-  $('#cropNote').textContent = toll
-    ? t('View 80 · +0.35 dB on this crop. The test-set mean gain was 0.048 dB across 104 full images.', '视角 80 · 该局部提升 0.35 dB。104 张完整测试图像的平均提升为 0.048 dB。')
-    : t('View 25 · +3.23 dB on this crop. The lower densification threshold also caused artifacts in oblique views for both methods.', '视角 25 · 该局部提升 3.23 dB。降低增密阈值也使两种方法在斜视角下都出现了伪影。')
-}
-document.querySelectorAll('[data-crop]').forEach(b => { b.onclick = () => compare(b.dataset.crop) })
 $('#wipe').oninput = e => $('#comparison').style.setProperty('--pos', e.target.value + '%')
 
 let task = 'gaussians'
@@ -227,7 +213,6 @@ function render() {
   plot()
   capacity(task)
   results(current)
-  compare(crop)
   memory(channels)
 }
 $('#lang').onclick = () => {

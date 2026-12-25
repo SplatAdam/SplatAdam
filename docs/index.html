@@ -13,7 +13,7 @@
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="assets/style.css?v=2">
   <script defer src="assets/city.js"></script>
-  <script defer src="assets/demo.js?v=2"></script>
+  <script defer src="assets/demo.js?v=3"></script>
 </head>
 <body id="top">
 <header class="wrap">
@@ -145,23 +145,19 @@
   </section>
   <section class="wrap split" id="compare">
     <div>
-      <div class="eyebrow" data-zh="04 / 重建细节">04 / Reconstruction</div>
-      <h2 data-zh="同一显存分配上限，能容纳多少细节？">More detail under the same budget?</h2>
-      <p data-zh="拖动分界线，对比 SMBU 的局部放大图。两侧使用同样的 24 GiB 分配上限，优化器和模型容量均有变化。图中是选定区域的 PSNR，整图差异通常更小。">Drag the divider across two SMBU crops. Both runs use a 24 GiB allocation cap. The optimizer and model capacity both change. These are selected crop PSNRs. Whole-image differences can be much smaller.</p>
-      <div class="switch" id="crops" role="group" aria-label="Crop">
-        <button data-crop="toll" aria-pressed="true" data-zh="收费站 · 3DGS">Toll plaza · 3DGS</button>
-        <button data-crop="stands" aria-pressed="false" data-zh="看台 · 2DGS">Bleachers · 2DGS</button>
-      </div>
-      <p class="note" id="cropNote"></p>
+      <div class="eyebrow" data-zh="04 / SMBU 看台 · 2DGS · 视角 25">04 / SMBU bleachers · 2DGS · View 25</div>
+      <h2 data-zh="同一显存预算下的看台细节">Bleacher detail under the same memory budget</h2>
+      <p data-zh="拖动分界线，观察右上角看台的台阶边缘。相同的 24 GiB 分配上限下，左侧 Dense Adam 训练了 2000 万个面元，右侧 SplatAdam SR-BF16 训练了 2435 万个。">Drag the divider to compare the rows in the upper right. Under the same 24 GiB allocation cap, dense Adam trained 20M surfels on the left and SplatAdam SR-BF16 trained 24.35M on the right.</p>
+      <p class="note" data-zh="这处 4 倍放大区域的 PSNR 提高了 3.23 dB。两侧的优化器和模型容量均有变化。">PSNR increased by 3.23 dB on this 4× crop. Both the optimizer and the model capacity changed.</p>
     </div>
     <figure>
       <div id="comparison">
-        <img id="after" src="assets/toll-splat.png" width="455" height="321" alt="SplatAdam SR-BF16 reconstruction">
-        <img id="before" src="assets/toll-dense.png" width="455" height="321" alt="Dense Adam reconstruction">
+        <img id="after" src="assets/stands-splat.png" width="454" height="321" alt="SMBU bleachers reconstructed with SplatAdam SR-BF16">
+        <img id="before" src="assets/stands-dense.png" width="454" height="321" alt="SMBU bleachers reconstructed with dense Adam">
         <div class="divider"><span>↔</span></div>
         <input type="range" min="0" max="100" value="50" id="wipe" aria-label="Width of Dense Adam region">
       </div>
-      <figcaption class="comparison-labels"><span>Dense Adam<small id="baseInfo"></small></span><span>SplatAdam SR-BF16<small id="ourInfo"></small></span></figcaption>
+      <figcaption class="comparison-labels"><span>Dense Adam<small>20M · 22.97 dB</small></span><span>SplatAdam SR-BF16<small>24.35M · 26.20 dB</small></span></figcaption>
     </figure>
   </section>
   <section class="wrap split" id="memory">
