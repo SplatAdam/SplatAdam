@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://splatadam.github.io/SplatAdam/"><b>Project page</b></a> &nbsp;·&nbsp;
   <a href="https://arxiv.org/abs/2612.37051"><b>arXiv:2612.37051</b></a> &nbsp;·&nbsp;
+  <a href="https://splatadam.github.io/SplatAdam/#video">Video</a> &nbsp;·&nbsp;
   <a href="https://splatadam.github.io/SplatAdam/#method">Interactive demo</a> &nbsp;·&nbsp;
   <a href="reports/README.md">Results</a> &nbsp;·&nbsp;
   <a href="docs/integration.md">Integration guide</a> &nbsp;·&nbsp;
@@ -24,6 +25,22 @@ $$
 The renderer needs geometry to decide which Gaussians are visible. With equilibrium coordinates it can read the stored position **before the active set is known**. The next observation revises the endpoint.
 
 [Read the proof](docs/proof.md) · [Try the 20-step experiment](https://splatadam.github.io/SplatAdam/#method) · [Inspect the CPU code](examples/zero_drift.py)
+
+## Aerial reconstruction on SMBU
+
+Compare Dense Adam and SplatAdam across six held-out aerial views in 2DGS and 3DGS. The two crops follow the same region. PSNR is measured on each full image.
+
+<p align="center">
+  <a href="https://splatadam.github.io/SplatAdam/#video">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/SplatAdam-aerial-en.jpg">
+      <img src="docs/assets/SplatAdam-aerial-en.webp" width="800" alt="Watch the SMBU aerial comparison with full-image PSNR, optimizer step time, training time and peak GPU memory">
+    </picture>
+  </a>
+  <br>
+  <a href="https://splatadam.github.io/SplatAdam/#video"><b>▶ Watch the video (25 s)</b></a> &nbsp;·&nbsp;
+  <a href="https://splatadam.github.io/SplatAdam/assets/SplatAdam-aerial-en.mp4">MP4 (7.2 MB)</a>
+</p>
 
 ## 24 million Gaussians under a 24 GiB allocation cap
 

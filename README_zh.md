@@ -1,6 +1,6 @@
 [![SplatAdam · 面向大规模高斯泼溅的零漂移稀疏优化](docs/assets/banner.png)](https://splatadam.github.io/SplatAdam/?lang=zh)
 
-[中文项目页](https://splatadam.github.io/SplatAdam/?lang=zh) · [论文 arXiv:2612.37051](https://arxiv.org/abs/2612.37051) · [交互实验](https://splatadam.github.io/SplatAdam/?lang=zh#method) · [实验记录](reports/README.md) · [接入指南](docs/integration_zh.md) · [MIT 许可证](LICENSE) · [English](README.md)
+[中文项目页](https://splatadam.github.io/SplatAdam/?lang=zh) · [论文 arXiv:2612.37051](https://arxiv.org/abs/2612.37051) · [视频](https://splatadam.github.io/SplatAdam/?lang=zh#video) · [交互实验](https://splatadam.github.io/SplatAdam/?lang=zh#method) · [实验记录](reports/README.md) · [接入指南](docs/integration_zh.md) · [MIT 许可证](LICENSE) · [English](README.md)
 
 ## 平衡坐标，让高斯的落点提前可知
 
@@ -16,6 +16,22 @@ $$
 这解决了高斯泼溅中的一个依赖关系。渲染器需要先知道位置，才能判断可见性。有了平衡坐标，渲染器可以在确定活跃集合前直接读取几何。下次有新梯度时，再修正这个终点。
 
 [交互推导](https://splatadam.github.io/SplatAdam/?lang=zh#proof) · [完整证明与适用条件](docs/proof.md) · [CPU 验证代码](examples/zero_drift.py)
+
+## SMBU 航拍重建对比
+
+从六个未参与训练的航拍视角，对比 Dense Adam 和 SplatAdam 在 2DGS 和 3DGS 中的重建效果。两幅重建图同步放大同一区域，PSNR 按各视角的全图计算。
+
+<p align="center">
+  <a href="https://splatadam.github.io/SplatAdam/?lang=zh#video">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/SplatAdam-aerial-zh.jpg">
+      <img src="docs/assets/SplatAdam-aerial-zh.webp" width="800" alt="观看 SMBU 航拍重建对比，查看全图 PSNR、优化器单步耗时、训练总时长和峰值显存">
+    </picture>
+  </a>
+  <br>
+  <a href="https://splatadam.github.io/SplatAdam/?lang=zh#video"><b>▶ 播放视频（25 秒）</b></a> &nbsp;·&nbsp;
+  <a href="https://splatadam.github.io/SplatAdam/assets/SplatAdam-aerial-zh.mp4">MP4（7.2 MB）</a>
+</p>
 
 ## 24 GiB 分配上限，单卡训练 2400 万个高斯
 
